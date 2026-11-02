@@ -38,7 +38,7 @@ A queue of real work for this repo, highest priority first. A scheduled Claude C
 
 ## Queue
 
-- [ ] **A1 - Validate the predictor form input** (`app.py`). Reject non-numeric, non-finite and
+- [x] **A1 - Validate the predictor form input** (`app.py`). Reject non-numeric, non-finite and
       negative `time`/`amount` with a friendly message instead of a 500. Extract the decision logic
       into a function so it is testable.
 - [ ] **A2 - Add `tests/test_app.py`**: GET `/` renders the totals from the CSV (60/8/52), POST with
@@ -59,3 +59,4 @@ A queue of real work for this repo, highest priority first. A scheduled Claude C
 ## Log
 
 2026-10-23 - audit - docs: add COMMIT_BACKLOG.md with verified audit and work queue
+2026-11-02 - A1 - fix: validate predictor form input instead of returning HTTP 500

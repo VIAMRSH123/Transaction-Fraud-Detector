@@ -2,6 +2,7 @@ from flask import Flask, render_template, request
 import pandas as pd
 import joblib
 import numpy as np
+import math
 import random
 
 app = Flask(__name__)
@@ -11,6 +12,48 @@ scaler = joblib.load("scaler.pkl")
 
 payment_modes = ["UPI", "VISA Card", "MasterCard", "NetBanking", "Debit Card"]
 upi_handles = ["@oksbi", "@okhdfc", "@okicici", "@ybl", "@paytm"]
+
+def parse_amount_fields(time_raw, amount_raw):
+    """Parse the form's time/amount strings.
+
+    Returns (time, amount, error). error is None on success, otherwise a
+    user-facing message. Rejects non-numeric, non-finite (nan/inf) and
+    negative values.
+    """
+    try:
+        time = float(time_raw)
+        amount = float(amount_raw)
+    except (TypeError, ValueError):
+        return None, None, "⚠️ Time and Amount must be numbers"
+    if not (math.isfinite(time) and math.isfinite(amount)):
+        return None, None, "⚠️ Time and Amount must be finite numbers"
+    if time < 0 or amount < 0:
+        return None, None, "⚠️ Time and Amount cannot be negative"
+    return time, amount, None
+
+
+def is_fraud(time, amount):
+    """Combined decision: model vote plus two threshold rules; 2+ votes = fraud."""
+    dummy = np.zeros((1, 30))
+    dummy[0][0] = time
+    dummy[0][-1] = amount
+
+    dummy[:, [0, 29]] = scaler.transform(dummy[:, [0, 29]])
+    pred = model.predict(dummy)
+
+    fraud_score = 0
+
+    if pred[0] == 1:
+        fraud_score += 1
+
+    if amount > 180:
+        fraud_score += 1
+
+    if time > 45:
+        fraud_score += 1
+
+    return fraud_score >= 2
+
 
 @app.route('/', methods=['GET', 'POST'])
 def home():
@@ -38,28 +81,11 @@ def home():
     result = ""
 
     if request.method == 'POST':
-        time = float(request.form['time'])
-        amount = float(request.form['amount'])
-
-        dummy = np.zeros((1,30))
-        dummy[0][0] = time
-        dummy[0][-1] = amount
-
-        dummy[:, [0,29]] = scaler.transform(dummy[:, [0,29]])
-        pred = model.predict(dummy)
-
-        fraud_score = 0
-
-        if pred[0] == 1:
-            fraud_score += 1
-
-        if amount > 180:
-            fraud_score += 1
-
-        if time > 45:
-            fraud_score += 1
-
-        if fraud_score >= 2:
+        time, amount, error = parse_amount_fields(
+            request.form.get('time'), request.form.get('amount'))
+        if error:
+            result = error
+        elif is_fraud(time, amount):
             result = "🚨 FRAUD ALERT DETECTED"
         else:
             result = "✅ LEGITIMATE TRANSACTION"
