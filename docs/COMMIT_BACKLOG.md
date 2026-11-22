@@ -43,7 +43,7 @@ A queue of real work for this repo, highest priority first. A scheduled Claude C
       into a function so it is testable.
 - [x] **A2 - Add `tests/test_app.py`**: GET `/` renders the totals from the CSV (60/8/52), POST with
       a high amount flags fraud, POST with a low one is legitimate, bad input returns 200 + message.
-- [ ] **A3 - Evaluate the model for real** in `fraud_detection.py`: stratified split, print
+- [x] **A3 - Evaluate the model for real** in `fraud_detection.py`: stratified split, print
       precision/recall/F1 and confusion matrix on the held-out set (do not retrain pickles in this
       item). Then make the README claim true, with the numbers you actually got.
 - [ ] **A4 - Decide IsolationForest's role**: either use its anomaly score in the combined decision
@@ -61,3 +61,4 @@ A queue of real work for this repo, highest priority first. A scheduled Claude C
 2026-10-23 - audit - docs: add COMMIT_BACKLOG.md with verified audit and work queue
 2026-11-02 - A1 - fix: validate predictor form input instead of returning HTTP 500
 2026-11-12 - A2 - test: add Flask route tests for predictor and dashboard totals
+2026-11-22 - A3 - feat: evaluate the model on a stratified hold-out split and document real metrics

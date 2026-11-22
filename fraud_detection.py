@@ -7,6 +7,7 @@ import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix
 
 sns.set_style("darkgrid")
 plt.style.use("ggplot")
@@ -46,13 +47,25 @@ y = data["Class"]
 scaler = StandardScaler()
 X[['Time','Amount']] = scaler.fit_transform(X[['Time','Amount']])
 
-X_train, X_test, y_train, y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
 
 iso_model = IsolationForest(contamination=0.15, random_state=42)
 iso_model.fit(X_train)
 
 rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
 rf_model.fit(X_train, y_train)
+
+# ------------------ EVALUATION (held-out test set) ------------------
+y_pred = rf_model.predict(X_test)
+print(f"Test set: {len(y_test)} rows, {int(y_test.sum())} fraud")
+print("Confusion matrix (rows = actual, cols = predicted; order: legit, fraud):")
+print(confusion_matrix(y_test, y_pred, labels=[0, 1]))
+print(classification_report(
+    y_test, y_pred, labels=[0, 1],
+    target_names=["Legitimate", "Fraud"], zero_division=0,
+))
 
 joblib.dump(rf_model, "fraud_model.pkl")
 joblib.dump(scaler, "scaler.pkl")
